@@ -1,0 +1,45 @@
+{
+  "name": "pay",
+  "author": "supchris86",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Pay",
+    "uuid": "2cced2c6-650f-41d4-aa7b-2860d95836ce",
+    "sdkVersion": "3",
+    "projectType": "native",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "aplite",
+      "basalt",
+      "diorite"
+    ],
+    "watchapp": {
+      "watchface": false
+    },
+    "capabilities": [
+      "configurable"
+    ],
+    "messageKeys": [
+      "COUNT",
+      "INDEX",
+      "LABEL",
+      "PAYLOAD",
+      "NEED_CODES"
+    ],
+    "resources": {
+      "media": [
+        {
+          "type": "bitmap",
+          "name": "IMAGE_MENU_ICON",
+          "file": "images/pay_25.png",
+          "menuIcon": true
+        }
+      ]
+    }
+  }
+}
