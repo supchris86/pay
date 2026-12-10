@@ -127,6 +127,32 @@ static void draw_qr(GContext *ctx, GRect b) {
   }
 }
 
+// Wraps text at any character (links and LNURLs have no spaces, and Pebble's own wrapping would add hyphens that
+// aren't part of them). Returns false if it didn't all fit.
+static bool draw_wrapped(GContext *ctx, const char *text, GFont font, int line_h, GRect box) {
+  char line[64];
+  int len = strlen(text), pos = 0, y = box.origin.y;
+  while (pos < len) {
+    if (y + line_h > box.origin.y + box.size.h) return false;
+    int n = 0;
+    while (pos + n < len && n < (int)sizeof(line) - 1) {
+      memcpy(line, text + pos, n + 1);
+      line[n + 1] = '\0';
+      GSize sz = graphics_text_layout_get_content_size(line, font, GRect(0, 0, 1000, line_h + 8),
+                                                       GTextOverflowModeFill, GTextAlignmentLeft);
+      if (sz.w > box.size.w && n > 0) break;
+      n++;
+    }
+    memcpy(line, text + pos, n);
+    line[n] = '\0';
+    graphics_draw_text(ctx, line, font, GRect(box.origin.x, y - 3, box.size.w, line_h + 6), GTextOverflowModeFill,
+                       GTextAlignmentLeft, NULL);
+    pos += n;
+    y += line_h;
+  }
+  return true;
+}
+
 static void draw_details(GContext *ctx, GRect b, bool too_long) {
   int w = b.size.w - 16;
   graphics_context_set_text_color(ctx, GColorBlack);
@@ -136,8 +162,13 @@ static void draw_details(GContext *ctx, GRect b, bool too_long) {
               GRect(8, y, w, 48), GTextAlignmentLeft);
     y += 50;
   }
-  draw_text(ctx, s_payloads[s_current], FONT_KEY_GOTHIC_18_BOLD, GRect(8, y, w, b.size.h - BAR_H - y - 4),
-            GTextAlignmentLeft);
+  GRect box = GRect(8, y, w, b.size.h - BAR_H - y - 4);
+  // Large where it fits; smaller for long LNURLs and links.
+  if (strlen(s_payloads[s_current]) > 60) {
+    draw_wrapped(ctx, s_payloads[s_current], fonts_get_system_font(FONT_KEY_GOTHIC_14_BOLD), 15, box);
+  } else {
+    draw_wrapped(ctx, s_payloads[s_current], fonts_get_system_font(FONT_KEY_GOTHIC_18_BOLD), 20, box);
+  }
 }
 
 static void draw_empty(GContext *ctx, GRect b) {
